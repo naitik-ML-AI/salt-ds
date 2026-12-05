@@ -140,7 +140,7 @@ describe("GIVEN a Rating component", () => {
 
     // Safari's native radio groups stop at the ends instead of wrapping, so
     // Rating does not wrap there, contrary to its accessibility docs (#7126).
-    it.skipIf(server.browser === "webkit")(
+    it(
       "THEN should wrap around values with arrow keys",
       async () => {
         const spy = vi.fn();
