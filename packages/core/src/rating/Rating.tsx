@@ -94,6 +94,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
     css: ratingCss,
     window: targetWindow,
   });
+
   const {
     disabled: formFieldDisabled,
     readOnly: formFieldReadOnly,
@@ -113,6 +114,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
     name: "Rating",
     state: "value",
   });
+
   const name = useId(nameProp);
 
   const handleMouseEnter = (event: MouseEvent<HTMLInputElement>) => {
@@ -152,6 +154,39 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
           clsx(formFieldDescribedBy, ariaDescribedBy) || undefined
         }
         onMouseLeave={() => setHoveredValue(0)}
+        onKeyDown={(event) => {
+          const radios = Array.from(
+            event.currentTarget.querySelectorAll<HTMLInputElement>(
+              'input[type="radio"]',
+            ),
+          );
+
+          const currentIndex = radios.indexOf(
+            event.target as HTMLInputElement,
+          );
+
+          if (currentIndex === -1 || radios.length === 0) return;
+
+          const isFirst = currentIndex === 0;
+          const isLast = currentIndex === radios.length - 1;
+
+          const shouldWrap =
+            (isFirst &&
+              (event.key === "ArrowLeft" || event.key === "ArrowUp")) ||
+            (isLast &&
+              (event.key === "ArrowRight" || event.key === "ArrowDown"));
+
+          if (shouldWrap) {
+            event.preventDefault();
+
+            const target = radios[isFirst ? radios.length - 1 : 0];
+
+            if (!target.disabled) {
+              target.focus();
+              target.click();
+            }
+          }
+        }}
       >
         {Array.from({ length: max }, (_, index) => {
           const itemValue = index + 1;
@@ -161,6 +196,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
             hoveredValue > 0 &&
             itemValue > hoveredValue &&
             itemValue <= selected;
+
           return (
             <RatingItem
               key={itemValue}
@@ -179,6 +215,7 @@ export const Rating = forwardRef<HTMLDivElement, RatingProps>(function Rating(
           );
         })}
       </div>
+
       {getVisibleLabel && (
         <div
           className={clsx(
